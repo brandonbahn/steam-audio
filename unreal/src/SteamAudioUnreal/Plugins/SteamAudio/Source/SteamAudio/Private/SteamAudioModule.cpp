@@ -20,6 +20,7 @@
 #include "SteamAudioAudioEngineInterface.h"
 #include "SteamAudioManager.h"
 #include "SteamAudioOcclusion.h"
+#include "SteamAudioParameterInterface.h"
 #include "SteamAudioReverb.h"
 #include "SteamAudioSpatialization.h"
 #include "SteamAudioUnrealAudioEngineInterface.h"
@@ -95,6 +96,10 @@ void FSteamAudioModule::StartupModule()
     IModularFeatures::Get().RegisterModularFeature(FSteamAudioSpatializationPluginFactory::GetModularFeatureName(), SpatializationPluginFactory.Get());
 	IModularFeatures::Get().RegisterModularFeature(FSteamAudioOcclusionPluginFactory::GetModularFeatureName(), OcclusionPluginFactory.Get());
 	IModularFeatures::Get().RegisterModularFeature(FSteamAudioReverbPluginFactory::GetModularFeatureName(), ReverbPluginFactory.Get());
+
+    // Register the MetaSound parameter interface (SteamAudio.Source) so Steam Audio's per-source
+    // simulation outputs can be read inside a MetaSound graph. Populated per-source by the SDO (Layer 2).
+    ::SteamAudioParameterInterface::RegisterInterface();
 
     // Initialize the manager.
     Manager = MakeShared<FSteamAudioManager>();
