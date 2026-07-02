@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.4",
+	"EngineAssociation": "5.8",
 	"Category": "",
 	"Description": "",
 	"Modules": [
@@ -28,11 +28,11 @@
 		},
 		{
 			"Name": "SteamAudioWwise",
-			"Enabled": true
+			"Enabled": false
 		},
 		{
 			"Name": "Wwise",
-			"Enabled": true
+			"Enabled": false
 		}
 	]
 }
