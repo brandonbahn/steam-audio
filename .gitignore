@@ -16,3 +16,15 @@ unity/src/project/SteamAudioUnity/Assets/Plugins/FMOD/platforms/win/lib/**/*.dll
 unity/src/project/SteamAudioUnity/Assets/Plugins/SteamAudio/Binaries/**/*.so
 unity/src/project/SteamAudioUnity/Assets/Plugins/SteamAudio/Binaries/**/*.dll
 unity/src/project/SteamAudioUnity/Assets/Plugins/SteamAudio/Binaries/**/*.bundle
+
+# UE / IDE dev-environment artifacts (host project + plugin builds)
+.DS_Store
+.idea/
+*.xcworkspace/
+unreal/src/SteamAudioUnreal/Build/
+unreal/src/SteamAudioUnreal/Saved/
+unreal/src/SteamAudioUnreal/Intermediate/
+unreal/src/SteamAudioUnreal/DerivedDataCache/
+unreal/src/SteamAudioUnreal/Plugins/*/Binaries/
+unreal/src/SteamAudioUnreal/Plugins/*/Intermediate/
+unreal/src/SteamAudioUnreal/Binaries/
