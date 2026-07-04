@@ -236,6 +236,9 @@ private:
     IPLReflectionEffectType PrevReflectionEffectType;
     float PrevDuration;
     int PrevOrder;
+	
+	/** Channel count of the submix we're processing. Buffers and decode effect are (re)built to match. */
+	int32 NumOutputChannels = 0;
 
 	/** Double-buffered reference to the Steam Audio simulation source. */
 	static IPLSource ReverbSource[2];

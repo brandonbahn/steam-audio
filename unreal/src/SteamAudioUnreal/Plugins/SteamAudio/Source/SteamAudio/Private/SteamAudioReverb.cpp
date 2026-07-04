@@ -529,7 +529,11 @@ FSteamAudioReverbSubmixPlugin::~FSteamAudioReverbSubmixPlugin()
 uint32 FSteamAudioReverbSubmixPlugin::GetDesiredInputChannelCountOverride() const
 {
 	// Always use stereo input/output buffers.
-	return 2;
+	// return 2;
+    
+    // Process at the submix's native channel count. (The engine's override path
+    // down-mixes the input but never up-mixes the output, corrupting multichannel submixes.)
+    return INDEX_NONE;
 }
 
 void FSteamAudioReverbSubmixPlugin::SetReverbPlugin(SteamAudio::FSteamAudioReverbPlugin* Plugin)
@@ -589,7 +593,7 @@ void FSteamAudioReverbSubmixPlugin::LazyInit()
         }
 
         IPLAmbisonicsDecodeEffectSettings AmbisonicsDecodeSettings{};
-        AmbisonicsDecodeSettings.speakerLayout = SteamAudio::GetSpeakerLayoutForNumChannels(2);
+        AmbisonicsDecodeSettings.speakerLayout = SteamAudio::GetSpeakerLayoutForNumChannels(NumOutputChannels);
         AmbisonicsDecodeSettings.hrtf = HRTF;
         AmbisonicsDecodeSettings.maxOrder = SimulationSettings.maxOrder;
 
@@ -602,7 +606,7 @@ void FSteamAudioReverbSubmixPlugin::LazyInit()
 
     if (!InBuffer.data)
     {
-        IPLerror Status = iplAudioBufferAllocate(Context, 2, AudioSettings.frameSize, &InBuffer);
+        IPLerror Status = iplAudioBufferAllocate(Context, NumOutputChannels, AudioSettings.frameSize, &InBuffer);
         if (Status != IPL_STATUS_SUCCESS)
         {
             UE_LOG(LogSteamAudio, Error, TEXT("Unable to create input buffer for reverb effect. [%d]"), Status);
@@ -648,7 +652,7 @@ void FSteamAudioReverbSubmixPlugin::LazyInit()
 
     if (!OutBuffer.data)
     {
-        IPLerror Status = iplAudioBufferAllocate(Context, 2, AudioSettings.frameSize, &OutBuffer);
+        IPLerror Status = iplAudioBufferAllocate(Context, NumOutputChannels, AudioSettings.frameSize, &OutBuffer);
         if (Status != IPL_STATUS_SUCCESS)
         {
             UE_LOG(LogSteamAudio, Error, TEXT("Unable to create output buffer for reverb effect. [%d]"), Status);
@@ -754,6 +758,15 @@ void FSteamAudioReverbSubmixPlugin::OnProcessAudio(const FSoundEffectSubmixInput
 
         return;
     }
+    
+    // Re-initialize if the submix channel count changed (stereo vs multichannel output).
+    if (InData.NumChannels != NumOutputChannels)
+    {
+        NumOutputChannels = InData.NumChannels;
+        if (InBuffer.data)  { iplAudioBufferFree(Context, &InBuffer); }
+        if (OutBuffer.data) { iplAudioBufferFree(Context, &OutBuffer); }
+        if (AmbisonicsDecodeEffect) { iplAmbisonicsDecodeEffectRelease(&AmbisonicsDecodeEffect); }
+    }
 
 	float* InBufferData = InData.AudioBuffer->GetData();
 	float* OutBufferData = OutData.AudioBuffer->GetData();
@@ -834,7 +847,7 @@ void FSteamAudioReverbSubmixPlugin::OnProcessAudio(const FSoundEffectSubmixInput
             AmbisonicsDecodeParams.order = SimulationSettings.maxOrder;
             AmbisonicsDecodeParams.hrtf = HRTF;
             AmbisonicsDecodeParams.orientation = SteamAudio::FSteamAudioModule::GetManager().GetListenerCoordinates();
-            AmbisonicsDecodeParams.binaural = (CurrentPreset && CurrentPreset->Settings.bApplyHRTF && !SteamAudio::FUnrealAudioEngineState::IsHRTFDisabled()) ? IPL_TRUE : IPL_FALSE;
+            AmbisonicsDecodeParams.binaural = (CurrentPreset && CurrentPreset->Settings.bApplyHRTF && !SteamAudio::FUnrealAudioEngineState::IsHRTFDisabled() && NumOutputChannels == 2) ? IPL_TRUE : IPL_FALSE;
 
             iplAmbisonicsDecodeEffectApply(AmbisonicsDecodeEffect, &AmbisonicsDecodeParams, &IndirectBuffer, &OutBuffer);
 
