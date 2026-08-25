@@ -98,6 +98,7 @@ public:
     IPLCoordinateSpace3 GetListenerCoordinates();
     FSteamAudioSettings GetSteamAudioSettings() const { return SteamAudioSettings; }
     bool IsInitialized() const { return bInitializationSucceded; }
+    bool HasInitializationAttempted() { return bInitializationAttempted; }
 
     /** Creates empty IPLScene based on active scene settings. */
     bool CreateEmptyScene(IPLScene& SubScene);
